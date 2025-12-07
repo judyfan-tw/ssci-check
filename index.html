@@ -4,40 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>學術期刊品質評估工具</title>
-    
-    <!-- 引入 Tailwind CSS 確保視覺效果與 React 版本一致 -->
+    <!-- 使用 Tailwind CSS 進行快速樣式排版 (無需編譯) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- 引入 Lucide Icons -->
+    <!-- 使用 Lucide Icons (取代 React 版本) -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
+    
     <style>
-        /* 自定義動畫與樣式補充 */
+        /* 自定義動畫與樣式 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
         body {
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: 'Noto Sans TC', sans-serif;
         }
+
         .animate-fade-in {
             animation: fadeIn 0.5s ease-out forwards;
+            opacity: 0;
         }
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
         .loader {
-            border: 2px solid #f3f3f3;
-            border-top: 2px solid #fff;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4f46e5; /* Indigo-600 */
             border-radius: 50%;
-            width: 16px;
-            height: 16px;
+            width: 20px;
+            height: 20px;
             animation: spin 1s linear infinite;
-            display: inline-block;
         }
+
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        /* 隱藏元素 */
-        .hidden {
+
+        /* 模擬 React 的 State 切換效果 */
+        .hidden-el {
             display: none;
         }
     </style>
@@ -71,20 +76,25 @@
                 </label>
                 <div class="flex flex-col md:flex-row gap-3">
                     <div class="relative flex-grow">
-                        <input type="text" id="journalInput" 
+                        <input
+                            type="text"
+                            id="journal-input"
                             placeholder="例如: Journal of Communication 或 臺灣傳播學刊..."
-                            class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm">
+                            class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm"
+                        />
                         <i data-lucide="search" class="absolute left-3 top-3.5 text-slate-400 w-5 h-5"></i>
                     </div>
-                    <button id="searchBtn" onclick="handleSearch()"
-                        class="bg-indigo-800 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap">
+                    <button
+                        onclick="handleSearch()"
+                        class="bg-indigo-800 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
+                    >
                         <i data-lucide="search" class="w-4 h-4"></i>
                         開始評估
                     </button>
                 </div>
                 <p class="text-xs text-slate-500 mt-2 flex items-center gap-1">
                     <i data-lucide="info" class="w-3 h-3"></i>
-                    內建「部分」傳播學 SSCI 與 TSSCI 清單。若顯示未匹配，請務必使用 Step 2 外部連結查證。
+                    (已內建傳播類SSCI、TSSCI名單，其餘需於 STEP 2 自行驗證)
                 </p>
             </div>
 
@@ -98,24 +108,38 @@
                     輸入 DOI (Digital Object Identifier)
                 </label>
                 <div class="flex flex-col md:flex-row gap-3">
-                    <input type="text" id="doiInput"
+                    <input 
+                        type="text" 
+                        id="doi-input"
                         placeholder="例如: 10.1080/......"
-                        class="flex-grow border border-slate-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm">
-                    <button id="doiBtn" onclick="checkDOI()"
-                        class="bg-indigo-800 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:bg-slate-400 flex items-center justify-center gap-2 shadow-sm whitespace-nowrap">
-                        <span id="doiBtnText">驗證 DOI</span>
+                        class="flex-grow border border-slate-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm"
+                    />
+                    <button 
+                        id="doi-btn"
+                        onclick="checkDOI()"
+                        class="bg-indigo-800 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:bg-slate-400 flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
+                    >
+                        <span id="doi-btn-text">驗證 DOI</span>
+                        <div id="doi-loader" class="loader hidden-el"></div>
                     </button>
                 </div>
 
-                <!-- DOI 結果顯示區域 -->
-                <div id="doiResultArea" class="mt-4 hidden animate-fade-in">
+                <!-- DOI 驗證結果顯示區域 -->
+                <div id="doi-result-container" class="mt-4 hidden-el animate-fade-in">
                     <!-- 動態內容將插入此處 -->
                 </div>
             </div>
+
         </div>
 
-        <!-- Main Search Result Area -->
-        <div id="mainResultArea" class="hidden p-6 space-y-8 animate-fade-in">
+        <!-- 初始空狀態 -->
+        <div id="empty-state" class="p-12 text-center text-slate-400">
+            <i data-lucide="book-open" class="w-16 h-16 mx-auto mb-4 opacity-20"></i>
+            <p>請在上方輸入期刊資訊以開始進行多重驗證。</p>
+        </div>
+
+        <!-- Search Result Section (預設隱藏) -->
+        <div id="search-result-container" class="p-6 space-y-8 animate-fade-in hidden-el">
             
             <!-- STEP 1: 白名單結果 -->
             <div class="mb-6">
@@ -127,12 +151,13 @@
                         (已內建傳播類SSCI、TSSCI名單，其餘需於 STEP 2 自行驗證)
                     </p>
                 </div>
-                <div id="whitelistResult">
+                
+                <div id="whitelist-result-area">
                     <!-- 動態內容 -->
                 </div>
             </div>
 
-            <!-- STEP 2: 外部連結 -->
+            <!-- STEP 2: 外部資料庫 -->
             <div class="grid md:grid-cols-2 gap-6">
                 <div class="space-y-4">
                     <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
@@ -144,44 +169,46 @@
                         <div class="mb-4 pb-4 border-b border-slate-100">
                             <p class="text-xs font-bold text-indigo-900 mb-2 bg-indigo-50 inline-block px-2 py-1 rounded">國際資料庫 (SSCI/Scopus)</p>
                             <div class="space-y-2">
-                                <button id="btnClarivate" class="w-full flex items-center justify-between p-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded transition-colors border border-indigo-200 text-sm">
+                                <button onclick="openLinkMJL()" class="w-full flex items-center justify-between p-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded transition-colors border border-indigo-200 text-sm">
                                     <span class="font-medium flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i> Clarivate MJL (SSCI)</span>
                                     <i data-lucide="external-link" class="w-3 h-3"></i>
                                 </button>
                                 
-                                <button id="btnScopus" class="w-full flex items-center justify-between p-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded transition-colors border border-blue-200 text-sm">
+                                <button onclick="openLinkScopus()" class="w-full flex items-center justify-between p-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded transition-colors border border-blue-200 text-sm">
                                     <span class="font-medium flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i> Scopus (Sources)</span>
                                     <i data-lucide="external-link" class="w-3 h-3"></i>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- 國內 TSSCI -->
+                        <!-- 國內 TSSCI 資料庫 -->
                         <div>
-                             <p class="text-xs font-bold text-teal-900 mb-2 bg-teal-50 inline-block px-2 py-1 rounded">國內核心期刊 (TSSCI)</p>
-                             <div class="space-y-2">
-                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2023%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE.pdf', '_blank')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group">
+                            <p class="text-xs font-bold text-teal-900 mb-2 bg-teal-50 inline-block px-2 py-1 rounded">國內核心期刊 (TSSCI)</p>
+                            <div class="space-y-2">
+                                <button onclick="openLink('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2023%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE.pdf')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group">
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="font-bold text-teal-700">人文學領域</span>
                                         <i data-lucide="external-link" class="w-3 h-3 text-slate-400 group-hover:text-teal-600"></i>
                                     </div>
                                     <span class="text-slate-500 block leading-tight">文學、語言學、歷史學、哲學學門</span>
                                 </button>
-                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2024%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE%20(1).pdf', '_blank')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group">
+
+                                <button onclick="openLink('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2024%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE%20(1).pdf')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group">
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="font-bold text-teal-700">社會科學領域 (I)</span>
                                         <i data-lucide="external-link" class="w-3 h-3 text-slate-400 group-hover:text-teal-600"></i>
                                     </div>
                                     <span class="text-slate-500 block leading-tight">社會、法律、管理、心理、藝術、人類學</span>
                                 </button>
-                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2022%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE(11403%E6%9B%B4%E6%96%B0).pdf', '_blank')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group">
+
+                                <button onclick="openLink('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2022%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE(11403%E6%9B%B4%E6%96%B0).pdf')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group">
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="font-bold text-teal-700">社會科學領域 (II)</span>
                                         <i data-lucide="external-link" class="w-3 h-3 text-slate-400 group-hover:text-teal-600"></i>
                                     </div>
                                     <span class="text-slate-500 block leading-tight">教育、政治、經濟、地理、綜合類</span>
                                 </button>
-                             </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -196,11 +223,11 @@
                             利用 Google 進階搜尋指令，快速檢查是否出現在 Beall's List 或有負面討論。
                         </p>
                         <div class="space-y-2">
-                            <button id="btnBealls" class="w-full flex items-center justify-between p-3 bg-red-50 hover:bg-red-100 text-red-700 rounded transition-colors border border-red-200">
+                            <button onclick="openLinkBealls()" class="w-full flex items-center justify-between p-3 bg-red-50 hover:bg-red-100 text-red-700 rounded transition-colors border border-red-200">
                                 <span class="font-semibold flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4"></i> 搜尋 Beall's List</span>
                                 <i data-lucide="external-link" class="w-4 h-4"></i>
                             </button>
-                            <button id="btnScamSearch" class="w-full flex items-center justify-between p-3 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded transition-colors border border-orange-200">
+                            <button onclick="openLinkNegReview()" class="w-full flex items-center justify-between p-3 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded transition-colors border border-orange-200">
                                 <span class="font-semibold flex items-center gap-2"><i data-lucide="search" class="w-4 h-4"></i> 搜尋網路負評關鍵字</span>
                                 <i data-lucide="external-link" class="w-4 h-4"></i>
                             </button>
@@ -219,17 +246,13 @@
                     <p class="text-sm text-slate-600 mb-4 font-medium">
                         請瀏覽該期刊網站，若發現以下特徵請勾選。勾選越多，風險越高。
                     </p>
-                    <div id="checklistContainer" class="space-y-3">
-                        <!-- Checkboxes will be inserted here -->
+                    <div id="checklist-container" class="space-y-3">
+                        <!-- Checkboxes 將由 JS 生成 -->
                     </div>
                     
                     <!-- 風險評估結果 -->
-                    <div id="riskScoreArea" class="mt-6 p-4 rounded-lg flex items-center gap-4 transition-all bg-green-100 text-green-800">
-                        <i id="riskIcon" data-lucide="check-circle" class="w-8 h-8"></i>
-                        <div>
-                            <h4 class="font-bold text-lg" id="riskTitle">目前檢測出 0 項高風險特徵</h4>
-                            <p class="text-sm" id="riskDesc">初步外觀正常，請繼續依賴 SSCI 收錄狀況為主。</p>
-                        </div>
+                    <div id="checklist-result" class="mt-6 p-4 rounded-lg flex items-center gap-4 transition-all bg-green-100 text-green-800">
+                        <!-- 結果動態生成 -->
                     </div>
                 </div>
             </div>
@@ -249,346 +272,357 @@
 
         </div>
 
-        <!-- Initial Placeholder -->
-        <div id="initialPlaceholder" class="p-12 text-center text-slate-400">
-            <i data-lucide="book-open" class="w-16 h-16 mx-auto mb-4 opacity-20"></i>
-            <p>請在上方輸入期刊資訊以開始進行多重驗證。</p>
-        </div>
-
         <!-- Footer -->
         <div class="bg-slate-50 p-4 text-center text-slate-400 text-sm border-t border-slate-200">
-            Designed by <a href="https://www.facebook.com/judymeet" target="_blank" class="hover:text-indigo-600 hover:underline transition-colors font-medium">Judy Fan</a>
+            Designed by <a href="https://www.facebook.com/judymeet" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-400 hover:text-indigo-600 underline decoration-indigo-200 hover:decoration-indigo-600 transition-all">Judy Fan</a>
         </div>
-
     </div>
 
-<script>
-    // --- Data Sources ---
-    const whitelist = [
-        { name: "Journal of Communication", type: "SSCI", tier: "Top Tier", impact: "High" },
-        { name: "New Media & Society", type: "SSCI", tier: "Top Tier", impact: "High" },
-        { name: "Communication Research", type: "SSCI", tier: "Q1", impact: "High" },
-        { name: "Journal of Computer-Mediated Communication", type: "SSCI", tier: "Top Tier", impact: "High" },
-        { name: "Public Opinion Quarterly", type: "SSCI", tier: "Q1", impact: "High" },
-        { name: "Mass Communication and Society", type: "SSCI", tier: "Q1", impact: "Medium-High" },
-        { name: "International Journal of Communication", type: "SSCI", tier: "Q2", impact: "Medium" },
-        { name: "British Journal of Industrial Relations", type: "SSCI", tier: "Q1/Q2", impact: "High (Industrial Relations)" },
-        { name: "臺灣傳播學刊", aliases: ["中華傳播學刊", "Taiwan Journal of Communication", "Chinese Journal of Communication Research"], type: "TSSCI", tier: "一級期刊", impact: "Domestic Top" },
-        { name: "新聞學研究", aliases: ["Mass Communication Research"], type: "TSSCI", tier: "一級期刊", impact: "Domestic Top" },
-        { name: "傳播研究與實踐", aliases: ["Journal of Communication Research and Practice"], type: "TSSCI", tier: "二級期刊", impact: "Domestic Core" },
-        { name: "傳播與社會學刊", aliases: ["Communication & Society"], type: "TSSCI", tier: "跨國/核心", impact: "International/Regional" },
-        { name: "台灣社會研究季刊", aliases: ["Taiwan: A Radical Quarterly in Social Studies", "TSRQ"], type: "TSSCI", tier: "一級期刊", impact: "Critical/Interdisciplinary" }
-    ];
+    <!-- JavaScript Logic -->
+    <script>
+        // 資料設定
+        const whitelist = [
+            { name: "Journal of Communication", type: "SSCI", tier: "Top Tier", impact: "High" },
+            { name: "New Media & Society", type: "SSCI", tier: "Top Tier", impact: "High" },
+            { name: "Information, Communication & Society", aliases: ["ICS"], type: "SSCI", tier: "Top Tier", impact: "High" },
+            { name: "Communication Research", type: "SSCI", tier: "Q1", impact: "High" },
+            { name: "Journal of Computer-Mediated Communication", type: "SSCI", tier: "Top Tier", impact: "High" },
+            { name: "Public Opinion Quarterly", type: "SSCI", tier: "Q1", impact: "High" },
+            { name: "Mass Communication and Society", type: "SSCI", tier: "Q1", impact: "Medium-High" },
+            { name: "International Journal of Communication", type: "SSCI", tier: "Q2", impact: "Medium" },
+            { name: "British Journal of Industrial Relations", type: "SSCI", tier: "Q1/Q2", impact: "High (Industrial Relations)" },
+            { name: "臺灣傳播學刊", aliases: ["中華傳播學刊", "Taiwan Journal of Communication", "Chinese Journal of Communication Research"], type: "TSSCI", tier: "一級期刊", impact: "Domestic Top" },
+            { name: "新聞學研究", aliases: ["Mass Communication Research"], type: "TSSCI", tier: "一級期刊", impact: "Domestic Top" },
+            { name: "傳播研究與實踐", aliases: ["Journal of Communication Research and Practice"], type: "TSSCI", tier: "二級期刊", impact: "Domestic Core" },
+            { name: "傳播與社會學刊", aliases: ["Communication & Society"], type: "TSSCI", tier: "跨國/核心", impact: "International/Regional" },
+            { name: "台灣社會研究季刊", aliases: ["Taiwan: A Radical Quarterly in Social Studies", "TSRQ"], type: "TSSCI", tier: "一級期刊", impact: "Critical/Interdisciplinary" }
+        ];
 
-    const predatoryIndicators = [
-        "網站語法錯誤多，圖片解析度低，或模仿知名期刊Logo",
-        "號稱「快速出版」（例如：保證一週內錄用）",
-        "未明確列出編輯委員會（Editorial Board）成員及其機構隸屬",
-        "收費標準不透明，直到錄用後才突然要求高額APC（論文處理費）",
-        "期刊名稱非常廣泛（例如：Global Journal of Science and Humanity）",
-        "透過大量垃圾郵件（Spam Email）邀請投稿，且信件內容不專業",
-        "同儕審查流程（Peer Review Process）描述含糊不清"
-    ];
+        const predatoryIndicators = [
+            "網站語法錯誤多，圖片解析度低，或模仿知名期刊Logo",
+            "號稱「快速出版」（例如：保證一週內錄用）",
+            "未明確列出編輯委員會（Editorial Board）成員及其機構隸屬",
+            "收費標準不透明，直到錄用後才突然要求高額APC（論文處理費）",
+            "期刊名稱非常廣泛（例如：Global Journal of Science and Humanity）",
+            "透過大量垃圾郵件（Spam Email）邀請投稿，且信件內容不專業",
+            "同儕審查流程（Peer Review Process）描述含糊不清"
+        ];
 
-    // --- State Variables ---
-    let currentQuery = "";
-    let checklistScore = 0;
+        // 全域變數
+        let currentQuery = '';
+        let checklistScore = 0;
 
-    // --- Initialization ---
-    document.addEventListener("DOMContentLoaded", () => {
-        lucide.createIcons();
-        renderChecklist();
-        setupInputListeners();
-    });
-
-    function setupInputListeners() {
-        document.getElementById('journalInput').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') handleSearch();
-        });
-        document.getElementById('doiInput').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') checkDOI();
-        });
-    }
-
-    // --- Search Logic ---
-    function handleSearch() {
-        const input = document.getElementById('journalInput').value.trim();
-        if (!input) return;
-
-        currentQuery = input;
-        const searchTerm = input.toLowerCase();
-
-        // Whitelist Logic
-        const found = whitelist.find(j => {
-            if (j.name.toLowerCase().includes(searchTerm) || searchTerm.includes(j.name.toLowerCase())) return true;
-            if (j.aliases && j.aliases.some(alias => 
-                alias.toLowerCase().includes(searchTerm) || searchTerm.includes(alias.toLowerCase())
-            )) return true;
-            return false;
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initChecklist();
+            
+            // 綁定 Enter 鍵
+            document.getElementById('journal-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') handleSearch();
+            });
+            document.getElementById('doi-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') checkDOI();
+            });
+            
+            // 初始渲染 checklist 結果
+            updateChecklistUI(0);
         });
 
-        // UI Updates
-        document.getElementById('initialPlaceholder').classList.add('hidden');
-        document.getElementById('mainResultArea').classList.remove('hidden');
-        
-        updateWhitelistUI(found);
-        updateExternalLinks(input);
-        resetChecklist();
-        lucide.createIcons();
-    }
+        // 搜尋功能
+        function handleSearch() {
+            const inputEl = document.getElementById('journal-input');
+            const term = inputEl.value.trim().toLowerCase();
+            
+            if (!term) return;
 
-    function updateWhitelistUI(match) {
-        const container = document.getElementById('whitelistResult');
-        
-        if (match) {
-            container.innerHTML = `
-                <div class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-4">
-                    <i data-lucide="shield-check" class="w-10 h-10 text-green-600 flex-shrink-0"></i>
-                    <div>
-                        <h3 class="text-green-800 font-bold text-lg">${match.name}</h3>
-                        ${match.aliases ? `<p class="text-xs text-slate-500 mb-2">亦稱: ${match.aliases.join(", ")}</p>` : ''}
-                        <div class="flex gap-2 mt-1">
-                            <span class="px-2 py-1 text-xs font-bold rounded ${match.type === 'TSSCI' ? 'bg-teal-200 text-teal-800' : 'bg-green-200 text-green-800'}">
-                                ${match.type}
-                            </span>
-                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded">
-                                ${match.tier}
-                            </span>
+            currentQuery = inputEl.value;
+
+            // 搜尋邏輯
+            const found = whitelist.find(j => {
+                if (j.name.toLowerCase().includes(term) || term.includes(j.name.toLowerCase())) return true;
+                if (j.aliases && j.aliases.some(alias => 
+                    alias.toLowerCase().includes(term) || term.includes(alias.toLowerCase())
+                )) return true;
+                return false;
+            });
+
+            // UI 更新
+            document.getElementById('empty-state').classList.add('hidden-el');
+            document.getElementById('search-result-container').classList.remove('hidden-el');
+            
+            // 重置 checklist
+            resetChecklist();
+
+            renderWhitelistResult(found);
+            
+            // 重新渲染 Icons (因為插入了新 HTML)
+            setTimeout(() => lucide.createIcons(), 0);
+        }
+
+        function renderWhitelistResult(match) {
+            const container = document.getElementById('whitelist-result-area');
+            
+            if (match) {
+                const badgeColor = match.type === 'TSSCI' ? 'bg-teal-200 text-teal-800' : 'bg-green-200 text-green-800';
+                const typeText = match.type === 'TSSCI' ? " 這是台灣社會科學核心期刊。" : " 這是國際權威期刊。";
+                
+                container.innerHTML = `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-4">
+                        <i data-lucide="shield-check" class="w-10 h-10 text-green-600 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="text-green-800 font-bold text-lg">${match.name}</h3>
+                            ${match.aliases ? `<p class="text-xs text-slate-500 mb-2">亦稱: ${match.aliases.join(", ")}</p>` : ''}
+                            <div class="flex gap-2 mt-1">
+                                <span class="px-2 py-1 text-xs font-bold rounded ${badgeColor}">
+                                    ${match.type}
+                                </span>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded">
+                                    ${match.tier}
+                                </span>
+                            </div>
+                            <p class="text-green-700 text-sm mt-2">
+                                此期刊位於系統內建的高信度清單中。${typeText}
+                            </p>
                         </div>
-                        <p class="text-green-700 text-sm mt-2">
-                            此期刊位於系統內建的高信度清單中。
-                            ${match.type === 'TSSCI' ? " 這是台灣社會科學核心期刊。" : " 這是國際權威期刊。"}
-                        </p>
                     </div>
-                </div>
-            `;
-        } else {
-            container.innerHTML = `
-                <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-4">
-                    <i data-lucide="info" class="w-6 h-6 text-amber-600 flex-shrink-0 mt-1"></i>
-                    <div>
-                        <h3 class="text-amber-800 font-bold">未在內建白名單中找到完全匹配</h3>
-                        <p class="text-amber-700 text-sm mt-1">
-                            這不代表它不是好期刊，或有可能有遺漏。請利用下方按鈕進行 TSSCI 或 SSCI 的外部查核。
-                        </p>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-4">
+                        <i data-lucide="info" class="w-6 h-6 text-amber-600 flex-shrink-0 mt-1"></i>
+                        <div>
+                            <h3 class="text-amber-800 font-bold">未在內建白名單中找到完全匹配</h3>
+                            <p class="text-amber-700 text-sm mt-1">
+                                這不代表它不是好期刊，或有可能有遺漏。請利用下方按鈕進行 TSSCI 或 SSCI 的外部查核。
+                            </p>
+                        </div>
                     </div>
-                </div>
-            `;
-        }
-    }
-
-    function updateExternalLinks(query) {
-        // Clarivate MJL
-        document.getElementById('btnClarivate').onclick = () => {
-            window.open(`https://mjl.clarivate.com/search-results?issn=${query}&referrer=target%3Dsearch-results`, '_blank');
-        };
-
-        // Scopus
-        document.getElementById('btnScopus').onclick = () => {
-            const isISSN = /^\d{4}-\d{3}[\dX]$/i.test(query.trim());
-            const searchParam = isISSN 
-                ? `ISSN(${query.trim()})` 
-                : `TITLE("${query.trim()}")`;
-            window.open(`https://www.scopus.com/sources.uri?origin=sourcesearch&s=${encodeURIComponent(searchParam)}`, '_blank');
-        };
-
-        // Google Checks
-        document.getElementById('btnBealls').onclick = () => {
-            window.open(`https://www.google.com/search?q=site:beallslist.net+"${query}"`, '_blank');
-        };
-        document.getElementById('btnScamSearch').onclick = () => {
-            window.open(`https://www.google.com/search?q="${query}"+predatory+journal+scam+review`, '_blank');
-        };
-    }
-
-    // --- DOI Logic ---
-    async function checkDOI() {
-        const doiInput = document.getElementById('doiInput').value.trim();
-        const resultArea = document.getElementById('doiResultArea');
-        const btnText = document.getElementById('doiBtnText');
-        const btn = document.getElementById('doiBtn');
-
-        if (!doiInput) return;
-
-        // UI Loading State
-        btn.disabled = true;
-        btnText.innerHTML = '<span class="loader"></span>';
-        resultArea.classList.add('hidden');
-
-        // Clean DOI
-        let cleanDoi = doiInput.replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, '').replace(/^doi:/i, '');
-
-        if (!cleanDoi.startsWith('10.')) {
-            showDoiResult('format-error', null, null);
-            resetDoiBtn(btn, btnText);
-            return;
+                `;
+            }
         }
 
-        try {
-            // 1. Crossref
-            let response = await fetch(`https://api.crossref.org/works/${encodeURIComponent(cleanDoi)}`);
-            if (response.ok) {
-                const data = await response.json();
-                const doiData = {
-                    title: data.message.title?.[0] || '無標題',
-                    container: data.message['container-title']?.[0] || '無期刊名',
-                    publisher: data.message.publisher || '無出版商資訊',
-                    url: data.message.URL
-                };
-                showDoiResult('valid', doiData, 'Crossref');
-                resetDoiBtn(btn, btnText);
+        // DOI 驗證功能
+        async function checkDOI() {
+            const input = document.getElementById('doi-input').value.trim();
+            if (!input) return;
+
+            // UI Loading 狀態
+            const btnText = document.getElementById('doi-btn-text');
+            const loader = document.getElementById('doi-loader');
+            const resultContainer = document.getElementById('doi-result-container');
+            const btn = document.getElementById('doi-btn');
+
+            btn.disabled = true;
+            btnText.classList.add('hidden-el');
+            loader.classList.remove('hidden-el');
+            resultContainer.classList.add('hidden-el');
+
+            // 清理 DOI
+            let cleanDoi = input;
+            cleanDoi = cleanDoi.replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, '');
+            cleanDoi = cleanDoi.replace(/^doi:/i, '');
+
+            if (!cleanDoi.startsWith('10.')) {
+                renderDoiResult('format-error');
+                resetDoiBtn();
                 return;
             }
 
-            // 2. DataCite
-            response = await fetch(`https://api.datacite.org/dois/${encodeURIComponent(cleanDoi)}`);
-            if (response.ok) {
-                const data = await response.json();
-                const attr = data.data.attributes;
-                const doiData = {
-                    title: attr.titles?.[0]?.title || '無標題',
-                    container: attr.container?.title || attr.publisher || 'DataCite Repository',
-                    publisher: attr.publisher || 'DataCite Member',
-                    url: `https://doi.org/${cleanDoi}`
-                };
-                showDoiResult('valid', doiData, 'DataCite');
-                resetDoiBtn(btn, btnText);
-                return;
-            }
-
-            // 3. DOI Handle
-            response = await fetch(`https://doi.org/api/handles/${encodeURIComponent(cleanDoi)}`);
-            if (response.ok) {
-                const data = await response.json();
-                if (data.responseCode === 1) {
-                    const urlValue = data.values?.find(v => v.type === 'URL');
-                    const targetUrl = urlValue?.data?.value || `https://doi.org/${cleanDoi}`;
-                    const doiData = {
-                        title: '無法自動取得標題 (Metadata 未公開)',
-                        container: '請點擊連結確認實際期刊頁面',
-                        publisher: '未知 (如：華藝、在地機構)',
-                        url: targetUrl
-                    };
-                    showDoiResult('valid-no-meta', doiData, 'DOI Registry');
-                    resetDoiBtn(btn, btnText);
+            try {
+                // 1. Crossref
+                const crossrefResponse = await fetch(`https://api.crossref.org/works/${encodeURIComponent(cleanDoi)}`);
+                if (crossrefResponse.status === 200) {
+                    const data = await crossrefResponse.json();
+                    renderDoiResult('valid', {
+                        source: 'Crossref',
+                        title: data.message.title?.[0] || '無標題',
+                        container: data.message['container-title']?.[0] || '無期刊名',
+                        publisher: data.message.publisher || '無出版商資訊',
+                        url: data.message.URL
+                    });
+                    resetDoiBtn();
                     return;
                 }
+
+                // 2. DataCite
+                const dataciteResponse = await fetch(`https://api.datacite.org/dois/${encodeURIComponent(cleanDoi)}`);
+                if (dataciteResponse.status === 200) {
+                    const data = await dataciteResponse.json();
+                    const attr = data.data.attributes;
+                    renderDoiResult('valid', {
+                        source: 'DataCite',
+                        title: attr.titles?.[0]?.title || '無標題',
+                        container: attr.container?.title || attr.publisher || 'DataCite Repository',
+                        publisher: attr.publisher || 'DataCite Member',
+                        url: `https://doi.org/${cleanDoi}`
+                    });
+                    resetDoiBtn();
+                    return;
+                }
+
+                // 3. DOI Registry (Handle System)
+                const handleResponse = await fetch(`https://doi.org/api/handles/${encodeURIComponent(cleanDoi)}`);
+                if (handleResponse.status === 200) {
+                    const handleData = await handleResponse.json();
+                    if (handleData.responseCode === 1) {
+                        const urlValue = handleData.values?.find(v => v.type === 'URL');
+                        const targetUrl = urlValue?.data?.value || `https://doi.org/${cleanDoi}`;
+                        renderDoiResult('valid-no-meta', {
+                            url: targetUrl
+                        });
+                        resetDoiBtn();
+                        return;
+                    }
+                }
+
+                renderDoiResult('invalid');
+
+            } catch (e) {
+                console.error("DOI Error", e);
+                renderDoiResult('error');
+            }
+            
+            resetDoiBtn();
+        }
+
+        function resetDoiBtn() {
+            document.getElementById('doi-btn').disabled = false;
+            document.getElementById('doi-btn-text').classList.remove('hidden-el');
+            document.getElementById('doi-loader').classList.add('hidden-el');
+        }
+
+        function renderDoiResult(status, data) {
+            const container = document.getElementById('doi-result-container');
+            container.classList.remove('hidden-el');
+            let html = '';
+
+            if (status === 'valid') {
+                html = `
+                    <div class="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800">
+                        <div class="flex items-center gap-2 font-bold mb-2">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
+                            DOI 驗證成功：真實存在 (${data.source})
+                        </div>
+                        <div class="ml-7 text-xs text-green-700 space-y-1">
+                            <p><span class="font-semibold bg-green-100 px-1 rounded">標題</span> ${data.title}</p>
+                            <p><span class="font-semibold bg-green-100 px-1 rounded">來源/期刊</span> ${data.container}</p>
+                            <p><span class="font-semibold bg-green-100 px-1 rounded">出版/註冊商</span> ${data.publisher}</p>
+                            ${data.url ? `<a href="${data.url}" target="_blank" class="text-blue-600 underline hover:text-blue-800 block mt-1">前往原始連結</a>` : ''}
+                        </div>
+                    </div>`;
+            } else if (status === 'valid-no-meta') {
+                html = `
+                    <div class="p-3 bg-teal-50 border border-teal-200 rounded-lg text-sm text-teal-800">
+                        <div class="flex items-center gap-2 font-bold mb-2">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-teal-600"></i>
+                            DOI 驗證成功：真實存在 (DOI Registry)
+                        </div>
+                        <div class="ml-7 text-xs text-teal-700 space-y-2">
+                            <p>此 DOI 在全球解析系統中<strong>存在且有效</strong>，但未在公開資料庫（Crossref）釋出詳細書目資訊。</p>
+                            <p class="bg-white p-2 rounded border border-teal-100"><strong>這常見於：</strong> 台灣在地學術期刊（如透過華藝註冊）、部分非英語系國家期刊。</p>
+                            <a href="${data.url}" target="_blank" class="flex items-center gap-1 text-blue-600 underline hover:text-blue-800 font-bold">
+                                <i data-lucide="external-link" class="w-3 h-3"></i> 點擊此處前往文章原始網址驗證
+                            </a>
+                        </div>
+                    </div>`;
+            } else if (status === 'invalid') {
+                html = `
+                    <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800">
+                        <div class="flex items-center gap-2 font-bold">
+                            <i data-lucide="x-circle" class="w-5 h-5 text-red-600"></i> DOI 驗證失敗：查無資料
+                        </div>
+                        <p class="ml-7 text-xs mt-1">已交叉比對三個資料庫，均未發現此 DOI。請確認輸入無誤，或提高警覺。</p>
+                    </div>`;
+            } else if (status === 'format-error') {
+                html = `
+                    <div class="text-xs text-red-600 font-medium ml-1 flex items-center gap-1">
+                        <i data-lucide="alert-triangle" class="w-3 h-3"></i> 格式錯誤：DOI 通常以 "10." 開頭
+                    </div>`;
+            } else {
+                html = `<div class="text-xs text-slate-500 ml-1">* 連線錯誤，請稍後再試。</div>`;
             }
 
-            showDoiResult('invalid', null, null);
-
-        } catch (e) {
-            console.error(e);
-            showDoiResult('error', null, null);
+            container.innerHTML = html;
+            lucide.createIcons();
         }
 
-        resetDoiBtn(btn, btnText);
-    }
-
-    function resetDoiBtn(btn, btnText) {
-        btn.disabled = false;
-        btnText.innerText = '驗證 DOI';
-    }
-
-    function showDoiResult(status, data, source) {
-        const resultArea = document.getElementById('doiResultArea');
-        resultArea.classList.remove('hidden');
-        
-        let content = '';
-
-        if (status === 'valid') {
-            content = `
-                <div class="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800">
-                    <div class="flex items-center gap-2 font-bold mb-2">
-                        <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i> 
-                        DOI 驗證成功：真實存在 (${source})
-                    </div>
-                    <div class="ml-7 text-xs text-green-700 space-y-1">
-                         <p><span class="font-semibold bg-green-100 px-1 rounded">標題</span> ${data.title}</p>
-                         <p><span class="font-semibold bg-green-100 px-1 rounded">來源/期刊</span> ${data.container}</p>
-                         <p><span class="font-semibold bg-green-100 px-1 rounded">出版/註冊商</span> ${data.publisher}</p>
-                         ${data.url ? `<a href="${data.url}" target="_blank" class="text-blue-600 underline hover:text-blue-800 block mt-1">前往原始連結</a>` : ''}
-                    </div>
-                </div>`;
-        } else if (status === 'valid-no-meta') {
-            content = `
-                <div class="p-3 bg-teal-50 border border-teal-200 rounded-lg text-sm text-teal-800">
-                    <div class="flex items-center gap-2 font-bold mb-2">
-                        <i data-lucide="check-circle" class="w-5 h-5 text-teal-600"></i> 
-                        DOI 驗證成功：真實存在 (DOI Registry)
-                    </div>
-                    <div class="ml-7 text-xs text-teal-700 space-y-2">
-                        <p>此 DOI 在全球解析系統中<strong>存在且有效</strong>，但未在公開資料庫釋出詳細資訊。</p>
-                        <p class="bg-white p-2 rounded border border-teal-100"><strong>這常見於：</strong> 台灣在地學術期刊（如透過華藝註冊）、部分非英語系國家期刊。</p>
-                        ${data.url ? `<a href="${data.url}" target="_blank" class="flex items-center gap-1 text-blue-600 underline hover:text-blue-800 font-bold"><i data-lucide="external-link" class="w-3 h-3"></i> 點擊此處前往文章原始網址驗證</a>` : ''}
-                    </div>
-                </div>`;
-        } else if (status === 'invalid') {
-            content = `
-                <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800">
-                    <div class="flex items-center gap-2 font-bold">
-                        <i data-lucide="x-circle" class="w-5 h-5 text-red-600"></i> DOI 驗證失敗：查無資料
-                    </div>
-                    <p class="ml-7 text-xs mt-1">已交叉比對 Crossref、DataCite 與 Global DOI Registry，均未發現此 DOI 記錄。<br/>請確認輸入無誤，或提高警覺。</p>
-                </div>`;
-        } else if (status === 'format-error') {
-            content = `<div class="text-xs text-red-600 font-medium ml-1 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3"></i> 格式錯誤：DOI 通常以 "10." 開頭</div>`;
-        } else if (status === 'error') {
-            content = `<div class="text-xs text-slate-500 ml-1">* 連線錯誤，請稍後再試。</div>`;
+        // Checklist 邏輯
+        function initChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = predatoryIndicators.map((text, idx) => `
+                <label class="flex items-start gap-3 cursor-pointer p-2 hover:bg-white rounded transition-colors">
+                    <input type="checkbox" onchange="updateChecklist()" class="mt-1 w-5 h-5 text-red-600 rounded border-slate-300 focus:ring-red-500 indicator-check" />
+                    <span class="text-slate-700">${text}</span>
+                </label>
+            `).join('');
         }
 
-        resultArea.innerHTML = content;
-        lucide.createIcons();
-    }
-
-    // --- Checklist Logic ---
-    function renderChecklist() {
-        const container = document.getElementById('checklistContainer');
-        container.innerHTML = predatoryIndicators.map((indicator, idx) => `
-            <label class="flex items-start gap-3 cursor-pointer p-2 hover:bg-white rounded transition-colors">
-                <input type="checkbox" onchange="updateRiskScore()" class="mt-1 w-5 h-5 text-red-600 rounded border-slate-300 focus:ring-red-500">
-                <span class="text-slate-700">${indicator}</span>
-            </label>
-        `).join('');
-    }
-
-    function resetChecklist() {
-        const checkboxes = document.querySelectorAll('#checklistContainer input[type="checkbox"]');
-        checkboxes.forEach(cb => cb.checked = false);
-        updateRiskScore();
-    }
-
-    function updateRiskScore() {
-        const checkboxes = document.querySelectorAll('#checklistContainer input[type="checkbox"]');
-        const score = Array.from(checkboxes).filter(cb => cb.checked).length;
-        
-        const area = document.getElementById('riskScoreArea');
-        const icon = document.getElementById('riskIcon');
-        const title = document.getElementById('riskTitle');
-        const desc = document.getElementById('riskDesc');
-
-        // Reset classes
-        area.className = `mt-6 p-4 rounded-lg flex items-center gap-4 transition-all ${
-            score === 0 ? 'bg-green-100 text-green-800' :
-            score <= 2 ? 'bg-yellow-100 text-yellow-800' :
-            'bg-red-100 text-red-800'
-        }`;
-
-        if (score === 0) {
-            icon.setAttribute('data-lucide', 'check-circle');
-            desc.innerText = "初步外觀正常，請繼續依賴 SSCI 收錄狀況為主。";
-        } else if (score <= 2) {
-            icon.setAttribute('data-lucide', 'alert-triangle');
-            desc.innerText = "請提高警覺，仔細檢查其編委會真實性。";
-        } else {
-            icon.setAttribute('data-lucide', 'x-circle');
-            desc.innerText = "極高機率為掠奪性期刊，強烈建議避免投稿！";
+        function resetChecklist() {
+            const checks = document.querySelectorAll('.indicator-check');
+            checks.forEach(c => c.checked = false);
+            updateChecklistUI(0);
         }
-        
-        title.innerText = `目前檢測出 ${score} 項高風險特徵`;
-        lucide.createIcons();
-    }
-</script>
 
+        function updateChecklist() {
+            const checks = document.querySelectorAll('.indicator-check:checked');
+            updateChecklistUI(checks.length);
+        }
+
+        function updateChecklistUI(count) {
+            const resultDiv = document.getElementById('checklist-result');
+            let bgClass, iconName, title, desc;
+
+            if (count === 0) {
+                bgClass = 'bg-green-100 text-green-800';
+                iconName = 'check-circle';
+                title = `目前檢測出 ${count} 項高風險特徵`;
+                desc = "初步外觀正常，請繼續依賴 SSCI 收錄狀況為主。";
+            } else if (count <= 2) {
+                bgClass = 'bg-yellow-100 text-yellow-800';
+                iconName = 'alert-triangle';
+                title = `目前檢測出 ${count} 項高風險特徵`;
+                desc = "請提高警覺，仔細檢查其編委會真實性。";
+            } else {
+                bgClass = 'bg-red-100 text-red-800';
+                iconName = 'x-circle';
+                title = `目前檢測出 ${count} 項高風險特徵`;
+                desc = "極高機率為掠奪性期刊，強烈建議避免投稿！";
+            }
+
+            resultDiv.className = `mt-6 p-4 rounded-lg flex items-center gap-4 transition-all ${bgClass}`;
+            resultDiv.innerHTML = `
+                <i data-lucide="${iconName}" class="w-8 h-8"></i>
+                <div>
+                    <h4 class="font-bold text-lg">${title}</h4>
+                    <p class="text-sm">${desc}</p>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // 外部連結輔助
+        function openLink(url) {
+            window.open(url, '_blank');
+        }
+
+        function openLinkMJL() {
+            window.open(`https://mjl.clarivate.com/search-results?issn=${currentQuery}&referrer=target%3Dsearch-results`, '_blank');
+        }
+
+        function openLinkScopus() {
+            const isISSN = /^\d{4}-\d{3}[\dX]$/i.test(currentQuery.trim());
+            const searchParam = isISSN ? `ISSN(${currentQuery.trim()})` : `TITLE("${currentQuery.trim()}")`; 
+            window.open(`https://www.scopus.com/sources.uri?origin=sourcesearch&s=${encodeURIComponent(searchParam)}`, '_blank');
+        }
+
+        function openLinkBealls() {
+            window.open(`https://www.google.com/search?q=site:beallslist.net+"${currentQuery}"`, '_blank');
+        }
+
+        function openLinkNegReview() {
+            window.open(`https://www.google.com/search?q="${currentQuery}"+predatory+journal+scam+review`, '_blank');
+        }
+    </script>
 </body>
 </html>
