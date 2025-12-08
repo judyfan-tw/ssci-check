@@ -4,37 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>學術期刊品質評估工具</title>
-    
-    <!-- 引入 Tailwind CSS (用於樣式) -->
+    <!-- 引入 Tailwind CSS (用於快速樣式排版) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
     <!-- 引入 Lucide Icons (用於圖示) -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- 自定義樣式與動畫 -->
+    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
-
-        body {
-            font-family: 'Noto Sans TC', sans-serif;
-        }
-
-        /* 模擬 React 的淡入動畫 */
+        /* 自定義簡單動畫 */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in {
-            animation: fadeIn 0.4s ease-out forwards;
+            animation: fadeIn 0.5s ease-out forwards;
         }
-
-        /* 隱藏元素工具類 (用於 JS 切換顯示) */
+        /* 隱藏元素 Helper Class */
         .hidden {
             display: none !important;
         }
     </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 p-4 md:p-8">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen p-4 md:p-8">
 
     <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden border border-slate-200">
         
@@ -49,145 +39,101 @@
             </div>
         </div>
 
-        <!-- Input Section Container -->
+        <!-- Input Section -->
         <div class="p-6 bg-slate-100 border-b border-slate-200 space-y-6">
-          
-            <!-- 檢核工具一：期刊名稱 -->
+            
+            <!-- 工具一：期刊名稱檢核 -->
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <h2 class="text-base font-bold text-indigo-900 mb-3 flex items-center gap-2 border-l-4 border-indigo-900 pl-3">
                     <i data-lucide="search" class="w-5 h-5"></i>
                     檢核工具一：期刊名稱檢核
                 </h2>
-                <label class="block text-sm font-semibold text-slate-600 mb-2">
-                    輸入期刊名稱
-                </label>
+                <label class="block text-sm font-semibold text-slate-600 mb-2">輸入期刊名稱</label>
                 <div class="flex flex-col md:flex-row gap-3">
                     <div class="relative flex-grow">
-                        <input
-                            type="text"
-                            id="journalInput"
-                            placeholder="例如: Journal of Communication 或 臺灣傳播學刊..."
-                            class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm"
-                        />
+                        <input type="text" id="journalInput" placeholder="例如: Journal of Communication 或 臺灣傳播學刊..." 
+                            class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm">
                         <i data-lucide="search" class="absolute left-3 top-3.5 text-slate-400 w-5 h-5"></i>
                     </div>
-                    <button
-                        id="searchBtn"
-                        class="bg-indigo-800 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
-                    >
-                        <i data-lucide="search" class="w-4 h-4"></i>
-                        開始評估
+                    <button onclick="handleSearch()" class="bg-indigo-800 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap cursor-pointer">
+                        <i data-lucide="search" class="w-4 h-4"></i> 開始評估
                     </button>
                 </div>
                 <p class="text-xs text-slate-500 mt-2 flex items-center gap-1">
-                    <i data-lucide="info" class="w-3 h-3"></i>
-                    (已內建傳播類SSCI、TSSCI名單，其餘需於 STEP 2 自行驗證)
+                    <i data-lucide="info" class="w-3 h-3"></i> (已內建傳播類SSCI、TSSCI名單，其餘需於 STEP 2 自行驗證)
                 </p>
             </div>
 
-            <!-- 檢核工具二：DOI 驗證 -->
+            <!-- 工具二：DOI 驗證 -->
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <h2 class="text-base font-bold text-indigo-900 mb-3 flex items-center gap-2 border-l-4 border-indigo-900 pl-3">
                     <i data-lucide="fingerprint" class="w-5 h-5 text-indigo-900"></i>
                     檢核工具二：DOI 真偽驗證
                 </h2>
-                <label class="block text-sm font-semibold text-slate-600 mb-2">
-                    輸入 DOI (Digital Object Identifier)
-                </label>
+                <label class="block text-sm font-semibold text-slate-600 mb-2">輸入 DOI (Digital Object Identifier)</label>
                 <div class="flex flex-col md:flex-row gap-3">
-                    <input 
-                        type="text" 
-                        id="doiInput"
-                        placeholder="例如: 10.1080/......"
-                        class="flex-grow border border-slate-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm"
-                    />
-                    <button 
-                        id="doiBtn"
-                        class="bg-indigo-800 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:bg-slate-400 flex items-center justify-center gap-2 shadow-sm whitespace-nowrap min-w-[100px]"
-                    >
+                    <input type="text" id="doiInput" placeholder="例如: 10.1080/......" 
+                        class="flex-grow border border-slate-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm">
+                    <button id="doiBtn" onclick="checkDOI()" class="bg-indigo-800 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:bg-slate-400 flex items-center justify-center gap-2 shadow-sm whitespace-nowrap cursor-pointer">
                         <span id="doiBtnText">驗證 DOI</span>
-                        <i id="doiLoadingIcon" data-lucide="loader-2" class="w-4 h-4 animate-spin hidden"></i>
                     </button>
                 </div>
-
                 <!-- DOI 結果顯示區 -->
-                <div id="doiResultArea" class="mt-4 animate-fade-in hidden">
-                    <!-- 動態內容將插入此處 -->
-                </div>
+                <div id="doiResult" class="mt-4 animate-fade-in hidden"></div>
             </div>
         </div>
 
-        <!-- 初始空白狀態提示 -->
-        <div id="emptyState" class="p-12 text-center text-slate-400">
-            <div class="inline-block p-4 rounded-full bg-slate-50 mb-4">
-                <i data-lucide="book-open" class="w-16 h-16 opacity-20"></i>
-            </div>
-            <p>請在上方輸入期刊資訊以開始進行多重驗證。</p>
-        </div>
-
-        <!-- 搜尋結果主要區塊 (初始隱藏) -->
-        <div id="resultSection" class="p-6 space-y-8 animate-fade-in hidden">
+        <!-- 搜尋結果主要區域 -->
+        <div id="mainResults" class="hidden p-6 space-y-8 animate-fade-in">
             
-            <!-- STEP 1: 白名單比對結果 -->
+            <!-- STEP 1: 白名單結果 -->
             <div class="mb-6">
                 <div class="mb-4 border-l-4 border-blue-600 pl-3">
-                    <h2 class="text-lg font-bold text-slate-800 flex items-center flex-wrap gap-2">
-                        STEP 1: 系統內部白名單檢索
-                    </h2>
-                    <p class="text-sm text-slate-500 mt-1">
-                        (已內建傳播類SSCI、TSSCI名單，其餘需於 STEP 2 自行驗證)
-                    </p>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center flex-wrap gap-2">STEP 1: 系統內部白名單檢索</h2>
+                    <p class="text-sm text-slate-500 mt-1">(已內建傳播類SSCI、TSSCI名單，其餘需於 STEP 2 自行驗證)</p>
                 </div>
-                <div id="whitelistResult">
-                    <!-- 動態內容 -->
-                </div>
+                <div id="whitelistResultContent"></div>
             </div>
 
-            <!-- STEP 2: 外部連結 -->
+            <!-- STEP 2: 外部資料庫 -->
             <div class="grid md:grid-cols-2 gap-6">
+                <!-- 權威資料庫 -->
                 <div class="space-y-4">
-                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
-                        STEP 2: 權威資料庫驗證
-                    </h2>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">STEP 2: 權威資料庫驗證</h2>
                     <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-                        
-                        <!-- 國際資料庫 -->
+                        <!-- 國際 -->
                         <div class="mb-4 pb-4 border-b border-slate-100">
                             <p class="text-xs font-bold text-indigo-900 mb-2 bg-indigo-50 inline-block px-2 py-1 rounded">國際資料庫 (SSCI/Scopus)</p>
                             <div class="space-y-2">
-                                <button onclick="openExternalLink('clarivate')" class="w-full flex items-center justify-between p-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded transition-colors border border-indigo-200 text-sm cursor-pointer">
+                                <button onclick="openLinkMJL()" class="w-full flex items-center justify-between p-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded transition-colors border border-indigo-200 text-sm cursor-pointer">
                                     <span class="font-medium flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i> Clarivate MJL (SSCI)</span>
                                     <i data-lucide="external-link" class="w-3 h-3"></i>
                                 </button>
-                                
-                                <button onclick="openExternalLink('scopus')" class="w-full flex items-center justify-between p-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded transition-colors border border-blue-200 text-sm cursor-pointer">
+                                <button onclick="openLinkScopus()" class="w-full flex items-center justify-between p-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded transition-colors border border-blue-200 text-sm cursor-pointer">
                                     <span class="font-medium flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i> Scopus (Sources)</span>
                                     <i data-lucide="external-link" class="w-3 h-3"></i>
                                 </button>
                             </div>
                         </div>
-
-                        <!-- 國內 TSSCI 資料庫 -->
+                        <!-- 國內 -->
                         <div>
                             <p class="text-xs font-bold text-teal-900 mb-2 bg-teal-50 inline-block px-2 py-1 rounded">國內核心期刊 (TSSCI)</p>
                             <div class="space-y-2">
-                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2023%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE.pdf', '_blank')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group cursor-pointer">
+                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2023%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE.pdf')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group cursor-pointer">
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="font-bold text-teal-700">人文學領域</span>
                                         <i data-lucide="external-link" class="w-3 h-3 text-slate-400 group-hover:text-teal-600"></i>
                                     </div>
                                     <span class="text-slate-500 block leading-tight">文學、語言學、歷史學、哲學學門</span>
                                 </button>
-
-                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2024%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE%20(1).pdf', '_blank')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group cursor-pointer">
+                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2024%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE%20(1).pdf')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group cursor-pointer">
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="font-bold text-teal-700">社會科學領域 (I)</span>
                                         <i data-lucide="external-link" class="w-3 h-3 text-slate-400 group-hover:text-teal-600"></i>
                                     </div>
                                     <span class="text-slate-500 block leading-tight">社會、法律、管理、心理、藝術、人類學</span>
                                 </button>
-                                
-                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2022%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE(11403%E6%9B%B4%E6%96%B0).pdf', '_blank')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group cursor-pointer">
+                                <button onclick="window.open('https://www.hss.ntu.edu.tw/Files/WebPartsFile/960/2022%E5%B9%B4%E8%A9%95%E6%AF%94%E7%B5%90%E6%9E%9C%E6%9A%A8%E6%A0%B8%E5%BF%83%E6%9C%9F%E5%88%8A%E5%90%8D%E5%96%AE(11403%E6%9B%B4%E6%96%B0).pdf')" class="w-full text-left p-2.5 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 hover:border-teal-300 rounded text-xs transition-all group cursor-pointer">
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="font-bold text-teal-700">社會科學領域 (II)</span>
                                         <i data-lucide="external-link" class="w-3 h-3 text-slate-400 group-hover:text-teal-600"></i>
@@ -199,21 +145,17 @@
                     </div>
                 </div>
 
-                <!-- STEP 3: 掠奪性期刊排除 -->
+                <!-- 掠奪性期刊排除 -->
                 <div class="space-y-4">
-                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-l-4 border-red-600 pl-3">
-                        STEP 3: 掠奪性期刊排除 (黑名單)
-                    </h2>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-l-4 border-red-600 pl-3">STEP 3: 掠奪性期刊排除 (黑名單)</h2>
                     <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-                        <p class="text-sm text-slate-600 mb-3">
-                            利用 Google 進階搜尋指令，快速檢查是否出現在 Beall's List 或有負面討論。
-                        </p>
+                        <p class="text-sm text-slate-600 mb-3">利用 Google 進階搜尋指令，快速檢查是否出現在 Beall's List 或有負面討論。</p>
                         <div class="space-y-2">
-                            <button onclick="openExternalLink('bealls')" class="w-full flex items-center justify-between p-3 bg-red-50 hover:bg-red-100 text-red-700 rounded transition-colors border border-red-200 cursor-pointer">
+                            <button onclick="openLinkBealls()" class="w-full flex items-center justify-between p-3 bg-red-50 hover:bg-red-100 text-red-700 rounded transition-colors border border-red-200 cursor-pointer">
                                 <span class="font-semibold flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4"></i> 搜尋 Beall's List</span>
                                 <i data-lucide="external-link" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="openExternalLink('reviews')" class="w-full flex items-center justify-between p-3 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded transition-colors border border-orange-200 cursor-pointer">
+                            <button onclick="openLinkScam()" class="w-full flex items-center justify-between p-3 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded transition-colors border border-orange-200 cursor-pointer">
                                 <span class="font-semibold flex items-center gap-2"><i data-lucide="search" class="w-4 h-4"></i> 搜尋網路負評關鍵字</span>
                                 <i data-lucide="external-link" class="w-4 h-4"></i>
                             </button>
@@ -222,22 +164,18 @@
                 </div>
             </div>
 
-            <!-- STEP 4: 質化檢核表 -->
+            <!-- STEP 4: 檢核表 -->
             <div class="pt-6 border-t border-slate-200">
-                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2 border-l-4 border-slate-600 pl-3">
-                    STEP 4: 批判性特徵自我檢核 (Checklist)
-                </h2>
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2 border-l-4 border-slate-600 pl-3">STEP 4: 批判性特徵自我檢核 (Checklist)</h2>
                 <div class="bg-slate-50 p-6 rounded-lg border border-slate-200">
-                    <p class="text-sm text-slate-600 mb-4 font-medium">
-                        請瀏覽該期刊網站，若發現以下特徵請勾選。勾選越多，風險越高。
-                    </p>
+                    <p class="text-sm text-slate-600 mb-4 font-medium">請瀏覽該期刊網站，若發現以下特徵請勾選。勾選越多，風險越高。</p>
                     <div class="space-y-3" id="checklistContainer">
-                        <!-- Checkbox 項目將由 JS 生成 -->
+                        <!-- Checkboxes will be injected here via JS -->
                     </div>
                     
                     <!-- 風險評估結果 -->
-                    <div id="riskScoreArea" class="mt-6 p-4 rounded-lg flex items-center gap-4 transition-all bg-green-100 text-green-800">
-                        <i data-lucide="check-circle" class="w-8 h-8"></i>
+                    <div id="riskScoreResult" class="mt-6 p-4 rounded-lg flex items-center gap-4 transition-all bg-green-100 text-green-800">
+                        <i data-lucide="check-circle" class="w-8 h-8 risk-icon"></i>
                         <div>
                             <h4 class="font-bold text-lg" id="riskScoreTitle">目前檢測出 0 項高風險特徵</h4>
                             <p class="text-sm" id="riskScoreDesc">初步外觀正常，請繼續依賴 SSCI 收錄狀況為主。</p>
@@ -249,8 +187,7 @@
             <!-- 專家建議 -->
             <div class="bg-indigo-900 text-indigo-50 p-6 rounded-xl mt-8">
                 <h3 class="font-bold text-xl mb-3 flex items-center gap-2">
-                    <span class="text-2xl">🎓</span> 
-                    資深學者觀點：如何看待期刊排名？
+                    <span class="text-2xl">🎓</span> 資深學者觀點：如何看待期刊排名？
                 </h3>
                 <div class="space-y-3 text-sm leading-relaxed text-indigo-100">
                     <p>做為研究者，我們不能迷信量化指標。Impact Factor (IF) 僅能反映被引用率，不能完全代表文章的創新性或批判深度。</p>
@@ -260,15 +197,20 @@
             </div>
         </div>
 
+        <!-- 初始畫面佔位符 -->
+        <div id="emptyState" class="p-12 text-center text-slate-400">
+            <i data-lucide="book-open" class="w-16 h-16 mx-auto mb-4 opacity-20"></i>
+            <p>請在上方輸入期刊資訊以開始進行多重驗證。</p>
+        </div>
+
         <!-- Footer -->
         <div class="bg-slate-50 p-4 text-center text-slate-400 text-sm border-t border-slate-200">
             Designed by <a href="https://www.facebook.com/judymeet" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 transition-colors">Judy Fan</a>
         </div>
     </div>
 
-    <!-- JavaScript 邏輯區 -->
     <script>
-        // --- 1. 資料定義 ---
+        // --- 1. 資料庫 (Whitelist) ---
         const whitelist = [
             { name: "Journal of Communication", type: "SSCI", tier: "Top Tier", impact: "High" },
             { name: "New Media & Society", type: "SSCI", tier: "Top Tier", impact: "High" },
@@ -304,98 +246,71 @@
             "同儕審查流程（Peer Review Process）描述含糊不清"
         ];
 
-        // --- 2. 狀態變數 ---
-        let currentSearchTerm = "";
-        let checklistScore = 0;
+        let currentQuery = "";
 
-        // --- 3. DOM 元素選取 ---
-        const journalInput = document.getElementById('journalInput');
-        const searchBtn = document.getElementById('searchBtn');
-        const emptyState = document.getElementById('emptyState');
-        const resultSection = document.getElementById('resultSection');
-        const whitelistResult = document.getElementById('whitelistResult');
-        const checklistContainer = document.getElementById('checklistContainer');
-        
-        const doiInput = document.getElementById('doiInput');
-        const doiBtn = document.getElementById('doiBtn');
-        const doiBtnText = document.getElementById('doiBtnText');
-        const doiLoadingIcon = document.getElementById('doiLoadingIcon');
-        const doiResultArea = document.getElementById('doiResultArea');
-
-        // --- 4. 初始化 ---
-        // 渲染 Checklist
-        function initChecklist() {
-            checklistContainer.innerHTML = predatoryIndicators.map((text, idx) => `
+        // --- 2. 初始渲染 (Checklist) ---
+        function renderChecklist() {
+            const container = document.getElementById('checklistContainer');
+            container.innerHTML = predatoryIndicators.map((indicator, idx) => `
                 <label class="flex items-start gap-3 cursor-pointer p-2 hover:bg-white rounded transition-colors">
-                    <input 
-                        type="checkbox" 
-                        data-index="${idx}"
-                        class="mt-1 w-5 h-5 text-red-600 rounded border-slate-300 focus:ring-red-500 checklist-item"
-                    />
-                    <span class="text-slate-700">${text}</span>
+                    <input type="checkbox" onchange="updateRiskScore()" class="mt-1 w-5 h-5 text-red-600 rounded border-slate-300 focus:ring-red-500">
+                    <span class="text-slate-700 select-none">${indicator}</span>
                 </label>
             `).join('');
-
-            // 綁定 checkbox 事件
-            document.querySelectorAll('.checklist-item').forEach(checkbox => {
-                checkbox.addEventListener('change', updateChecklistScore);
-            });
         }
 
-        // 初始化圖示
-        lucide.createIcons();
-        initChecklist();
-
-        // --- 5. 核心功能：搜尋 ---
+        // --- 3. 搜尋邏輯 ---
         function handleSearch() {
-            const input = journalInput.value.trim();
-            if (!input) return;
+            const inputEl = document.getElementById('journalInput');
+            const term = inputEl.value.trim();
+            if (!term) return;
 
-            currentSearchTerm = input.toLowerCase();
+            currentQuery = term;
+            const searchTerm = term.toLowerCase();
 
-            // 隱藏空狀態，顯示結果區
-            emptyState.classList.add('hidden');
-            resultSection.classList.remove('hidden');
-
-            // 重置 Checklist 分數與顯示
-            resetChecklist();
-
-            // 搜尋邏輯
+            // 排序並搜尋
             const sortedWhitelist = [...whitelist].sort((a, b) => b.name.length - a.name.length);
             const found = sortedWhitelist.find(j => {
                 const nameLower = j.name.toLowerCase();
-                if (nameLower.includes(currentSearchTerm) || currentSearchTerm.includes(nameLower)) return true;
+                if (nameLower.includes(searchTerm) || searchTerm.includes(nameLower)) return true;
                 if (j.aliases) {
                     return j.aliases.some(alias => {
                         const aliasLower = alias.toLowerCase();
-                        if (aliasLower.length <= 4) return aliasLower === currentSearchTerm;
-                        return aliasLower.includes(currentSearchTerm) || currentSearchTerm.includes(aliasLower);
+                        if (aliasLower.length <= 4) return aliasLower === searchTerm;
+                        return aliasLower.includes(searchTerm) || searchTerm.includes(aliasLower);
                     });
                 }
                 return false;
             });
 
-            // 渲染白名單結果
-            renderWhitelistResult(found);
+            // 更新 UI
+            renderSearchResults(found);
             
-            // 重新整理頁面圖示 (針對新插入的 HTML)
+            // 顯示主要結果區，隱藏空狀態
+            document.getElementById('mainResults').classList.remove('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            
+            // 重置 Checklist
+            document.querySelectorAll('#checklistContainer input').forEach(el => el.checked = false);
+            updateRiskScore();
+            
+            // 重繪 Icons
             lucide.createIcons();
-            
-            // 滾動到結果區
-            resultSection.scrollIntoView({ behavior: 'smooth' });
         }
 
-        function renderWhitelistResult(match) {
+        // --- 4. 渲染搜尋結果 ---
+        function renderSearchResults(match) {
+            const container = document.getElementById('whitelistResultContent');
+            
             if (match) {
-                const isTSSCI = match.type === 'TSSCI';
-                whitelistResult.innerHTML = `
+                container.innerHTML = `
                     <div class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-4">
                         <i data-lucide="shield-check" class="w-10 h-10 text-green-600 flex-shrink-0"></i>
                         <div>
                             <h3 class="text-green-800 font-bold text-lg">${match.name}</h3>
                             ${match.aliases ? `<p class="text-xs text-slate-500 mb-2">亦稱: ${match.aliases.join(", ")}</p>` : ''}
                             <div class="flex gap-2 mt-1">
-                                <span class="px-2 py-1 text-xs font-bold rounded ${isTSSCI ? 'bg-teal-200 text-teal-800' : 'bg-green-200 text-green-800'}">
+                                <span class="px-2 py-1 text-xs font-bold rounded ${match.type === 'TSSCI' ? 'bg-teal-200 text-teal-800' : 'bg-green-200 text-green-800'}">
                                     ${match.type}
                                 </span>
                                 <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded">
@@ -404,13 +319,13 @@
                             </div>
                             <p class="text-green-700 text-sm mt-2">
                                 此期刊位於系統內建的高信度清單中。
-                                ${isTSSCI ? " 這是台灣社會科學核心期刊。" : " 這是國際權威期刊。"}
+                                ${match.type === 'TSSCI' ? " 這是台灣社會科學核心期刊。" : " 這是國際權威期刊。"}
                             </p>
                         </div>
                     </div>
                 `;
             } else {
-                whitelistResult.innerHTML = `
+                container.innerHTML = `
                     <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-4">
                         <i data-lucide="info" class="w-6 h-6 text-amber-600 flex-shrink-0 mt-1"></i>
                         <div>
@@ -424,113 +339,93 @@
             }
         }
 
-        function openExternalLink(type) {
-            const query = encodeURIComponent(currentSearchTerm);
-            let url = '';
-            
-            switch(type) {
-                case 'clarivate':
-                    url = `https://mjl.clarivate.com/search-results?issn=${query}&referrer=target%3Dsearch-results`;
-                    break;
-                case 'scopus':
-                    const isISSN = /^\d{4}-\d{3}[\dX]$/i.test(currentSearchTerm);
-                    const searchParam = isISSN ? `ISSN(${currentSearchTerm})` : `TITLE("${currentSearchTerm}")`;
-                    url = `https://www.scopus.com/sources.uri?origin=sourcesearch&s=${encodeURIComponent(searchParam)}`;
-                    break;
-                case 'bealls':
-                    url = `https://www.google.com/search?q=site:beallslist.net+"${query}"`;
-                    break;
-                case 'reviews':
-                    url = `https://www.google.com/search?q="${query}"+predatory+journal+scam+review`;
-                    break;
-            }
-            if(url) window.open(url, '_blank');
-        }
-
-        // --- 6. 核心功能：DOI 驗證 ---
+        // --- 5. DOI 驗證邏輯 ---
         async function checkDOI() {
-            const input = doiInput.value.trim();
+            const input = document.getElementById('doiInput').value.trim();
             if (!input) return;
 
-            // UI Loading State
-            doiBtn.disabled = true;
-            doiBtnText.classList.add('hidden');
-            doiLoadingIcon.classList.remove('hidden');
-            doiResultArea.innerHTML = '';
-            doiResultArea.classList.remove('hidden');
+            const btn = document.getElementById('doiBtn');
+            const resultDiv = document.getElementById('doiResult');
+            const btnText = document.getElementById('doiBtnText');
 
-            let cleanDoi = input.replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, '').replace(/^doi:/i, '').trim();
+            // Loading State
+            btn.disabled = true;
+            btnText.innerText = "驗證中...";
+            resultDiv.classList.add('hidden');
+            resultDiv.innerHTML = '';
 
-            // 格式檢查
+            let cleanDoi = input.replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, '').replace(/^doi:/i, '');
+
             if (!cleanDoi.startsWith('10.')) {
-                renderDoiResult('format-error');
-                resetDoiBtn();
+                showDOIResult('format-error');
+                resetBtn();
                 return;
             }
 
             try {
-                // 1. Crossref
-                const crossrefRes = await fetch(`https://api.crossref.org/works/${encodeURIComponent(cleanDoi)}`);
-                if (crossrefRes.status === 200) {
-                    const data = await crossrefRes.json();
-                    renderDoiResult('valid', {
-                        source: 'Crossref',
+                // Check Crossref
+                const crResp = await fetch(`https://api.crossref.org/works/${encodeURIComponent(cleanDoi)}`);
+                if (crResp.status === 200) {
+                    const data = await crResp.json();
+                    showDOIResult('valid', 'Crossref', {
                         title: data.message.title?.[0] || '無標題',
                         container: data.message['container-title']?.[0] || '無期刊名',
                         publisher: data.message.publisher || '無出版商資訊',
                         url: data.message.URL
                     });
-                    resetDoiBtn();
+                    resetBtn();
                     return;
                 }
 
-                // 2. DataCite
-                const dataciteRes = await fetch(`https://api.datacite.org/dois/${encodeURIComponent(cleanDoi)}`);
-                if (dataciteRes.status === 200) {
-                    const data = await dataciteRes.json();
+                // Check DataCite
+                const dcResp = await fetch(`https://api.datacite.org/dois/${encodeURIComponent(cleanDoi)}`);
+                if (dcResp.status === 200) {
+                    const data = await dcResp.json();
                     const attr = data.data.attributes;
-                    renderDoiResult('valid', {
-                        source: 'DataCite',
+                    showDOIResult('valid', 'DataCite', {
                         title: attr.titles?.[0]?.title || '無標題',
                         container: attr.container?.title || attr.publisher || 'DataCite Repository',
                         publisher: attr.publisher || 'DataCite Member',
                         url: `https://doi.org/${cleanDoi}`
                     });
-                    resetDoiBtn();
+                    resetBtn();
                     return;
                 }
 
-                // 3. DOI Registry (Handle)
-                const handleRes = await fetch(`https://doi.org/api/handles/${encodeURIComponent(cleanDoi)}`);
-                if (handleRes.status === 200) {
-                    const handleData = await handleRes.json();
-                    if (handleData.responseCode === 1) {
-                        const urlValue = handleData.values?.find(v => v.type === 'URL');
-                        const targetUrl = urlValue?.data?.value || `https://doi.org/${cleanDoi}`;
-                        renderDoiResult('valid-no-meta', {
-                            url: targetUrl
+                // Check DOI Handle
+                const hResp = await fetch(`https://doi.org/api/handles/${encodeURIComponent(cleanDoi)}`);
+                if (hResp.status === 200) {
+                    const hData = await hResp.json();
+                    if (hData.responseCode === 1) {
+                        const urlValue = hData.values?.find(v => v.type === 'URL');
+                        showDOIResult('valid-no-meta', 'DOI Registry', {
+                            url: urlValue?.data?.value || `https://doi.org/${cleanDoi}`
                         });
-                        resetDoiBtn();
+                        resetBtn();
                         return;
                     }
                 }
 
-                renderDoiResult('invalid');
+                showDOIResult('invalid');
 
             } catch (e) {
                 console.error(e);
-                renderDoiResult('error');
+                showDOIResult('error');
             }
-            resetDoiBtn();
+            resetBtn();
         }
 
-        function resetDoiBtn() {
-            doiBtn.disabled = false;
-            doiBtnText.classList.remove('hidden');
-            doiLoadingIcon.classList.add('hidden');
+        function resetBtn() {
+            const btn = document.getElementById('doiBtn');
+            const btnText = document.getElementById('doiBtnText');
+            btn.disabled = false;
+            btnText.innerText = "驗證 DOI";
         }
 
-        function renderDoiResult(status, data = null) {
+        function showDOIResult(status, source, data) {
+            const resultDiv = document.getElementById('doiResult');
+            resultDiv.classList.remove('hidden');
+            
             let html = '';
             
             if (status === 'valid') {
@@ -538,13 +433,13 @@
                     <div class="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800">
                         <div class="flex items-center gap-2 font-bold mb-2">
                             <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
-                            DOI 驗證成功：真實存在 (${data.source})
+                            DOI 驗證成功：真實存在 (${source})
                         </div>
                         <div class="ml-7 text-xs text-green-700 space-y-1">
                             <p><span class="font-semibold bg-green-100 px-1 rounded">標題</span> ${data.title}</p>
                             <p><span class="font-semibold bg-green-100 px-1 rounded">來源/期刊</span> ${data.container}</p>
                             <p><span class="font-semibold bg-green-100 px-1 rounded">出版/註冊商</span> ${data.publisher}</p>
-                            ${data.url ? `<a href="${data.url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800 block mt-1">前往原始連結</a>` : ''}
+                            ${data.url ? `<a href="${data.url}" target="_blank" class="text-blue-600 underline hover:text-blue-800 block mt-1">前往原始連結</a>` : ''}
                         </div>
                     </div>
                 `;
@@ -552,15 +447,15 @@
                 html = `
                     <div class="p-3 bg-teal-50 border border-teal-200 rounded-lg text-sm text-teal-800">
                         <div class="flex items-center gap-2 font-bold mb-2">
-                            <i data-lucide="check-circle" class="w-5 h-5 text-teal-600"></i> 
+                            <i data-lucide="check-circle" class="w-5 h-5 text-teal-600"></i>
                             DOI 驗證成功：真實存在 (DOI Registry)
                         </div>
                         <div class="ml-7 text-xs text-teal-700 space-y-2">
-                            <p>此 DOI 在全球解析系統中<strong>存在且有效</strong>，但未在公開資料庫（Crossref）釋出詳細書目資訊。</p>
-                            <p class="bg-white p-2 rounded border border-teal-100">
-                                <strong>這常見於：</strong> 台灣在地學術期刊（如透過華藝註冊）、部分非英語系國家期刊，或是尚未同步資料的新文章。
-                            </p>
-                            ${data.url ? `<a href="${data.url}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 text-blue-600 underline hover:text-blue-800 font-bold"><i data-lucide="external-link" class="w-3 h-3"></i> 點擊此處前往文章原始網址驗證</a>` : ''}
+                            <p>此 DOI 在全球解析系統中<strong>存在且有效</strong>，但未在公開資料庫釋出詳細資訊。</p>
+                            <p class="bg-white p-2 rounded border border-teal-100"><strong>常見於：</strong> 台灣在地學術期刊（如華藝）、非英語系期刊。</p>
+                            <a href="${data.url}" target="_blank" class="flex items-center gap-1 text-blue-600 underline hover:text-blue-800 font-bold">
+                                <i data-lucide="external-link" class="w-3 h-3"></i> 點擊此處前往文章原始網址驗證
+                            </a>
                         </div>
                     </div>
                 `;
@@ -570,83 +465,83 @@
                         <div class="flex items-center gap-2 font-bold">
                             <i data-lucide="x-circle" class="w-5 h-5 text-red-600"></i> DOI 驗證失敗：查無資料
                         </div>
-                        <p class="ml-7 text-xs mt-1">
-                            已交叉比對 Crossref、DataCite 與 Global DOI Registry，均未發現此 DOI 記錄。<br/>請確認輸入無誤，或提高警覺（掠奪性期刊常使用假 DOI）。
-                        </p>
+                        <p class="ml-7 text-xs mt-1">已交叉比對 Crossref、DataCite 與 Global DOI Registry，均未發現此 DOI 記錄。</p>
                     </div>
                 `;
             } else if (status === 'format-error') {
-                html = `
-                    <div class="text-xs text-red-600 font-medium ml-1 flex items-center gap-1">
-                        <i data-lucide="alert-triangle" class="w-3 h-3"></i> 格式錯誤：DOI 通常以 "10." 開頭
-                    </div>
-                `;
-            } else if (status === 'error') {
-                html = `
-                    <div class="text-xs text-slate-500 ml-1">
-                        * 連線錯誤，請稍後再試。
-                    </div>
-                `;
+                html = `<div class="text-xs text-red-600 font-medium ml-1 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3"></i> 格式錯誤：DOI 通常以 "10." 開頭</div>`;
+            } else {
+                html = `<div class="text-xs text-slate-500 ml-1">* 連線錯誤，請稍後再試。</div>`;
             }
 
-            doiResultArea.innerHTML = html;
-            lucide.createIcons();
+            resultDiv.innerHTML = html;
+            lucide.createIcons(); // Refresh icons in new content
         }
 
-        // --- 7. 核心功能：Checklist 計算 ---
-        function updateChecklistScore() {
-            const checkboxes = document.querySelectorAll('.checklist-item:checked');
-            checklistScore = checkboxes.length;
-            const area = document.getElementById('riskScoreArea');
+        // --- 6. Checklist 更新邏輯 ---
+        function updateRiskScore() {
+            const checkedCount = document.querySelectorAll('#checklistContainer input:checked').length;
+            const resultDiv = document.getElementById('riskScoreResult');
+            const icon = resultDiv.querySelector('.risk-icon');
             const title = document.getElementById('riskScoreTitle');
             const desc = document.getElementById('riskScoreDesc');
-            const icon = area.querySelector('i'); // Need to re-render icon based on score
 
-            // 移除舊樣式
-            area.className = 'mt-6 p-4 rounded-lg flex items-center gap-4 transition-all';
-
-            // 重新設置圖示 HTML
-            let iconName = 'check-circle';
-
-            if (checklistScore === 0) {
-                area.classList.add('bg-green-100', 'text-green-800');
-                title.textContent = `目前檢測出 ${checklistScore} 項高風險特徵`;
-                desc.textContent = "初步外觀正常，請繼續依賴 SSCI 收錄狀況為主。";
-                iconName = 'check-circle';
-            } else if (checklistScore <= 2) {
-                area.classList.add('bg-yellow-100', 'text-yellow-800');
-                title.textContent = `目前檢測出 ${checklistScore} 項高風險特徵`;
-                desc.textContent = "請提高警覺，仔細檢查其編委會真實性。";
-                iconName = 'alert-triangle';
+            // Reset classes
+            resultDiv.className = "mt-6 p-4 rounded-lg flex items-center gap-4 transition-all";
+            
+            // Logic
+            if (checkedCount === 0) {
+                resultDiv.classList.add('bg-green-100', 'text-green-800');
+                icon.setAttribute('data-lucide', 'check-circle');
+                desc.innerText = "初步外觀正常，請繼續依賴 SSCI 收錄狀況為主。";
+            } else if (checkedCount <= 2) {
+                resultDiv.classList.add('bg-yellow-100', 'text-yellow-800');
+                icon.setAttribute('data-lucide', 'alert-triangle');
+                desc.innerText = "請提高警覺，仔細檢查其編委會真實性。";
             } else {
-                area.classList.add('bg-red-100', 'text-red-800');
-                title.textContent = `目前檢測出 ${checklistScore} 項高風險特徵`;
-                desc.textContent = "極高機率為掠奪性期刊，強烈建議避免投稿！";
-                iconName = 'x-circle';
+                resultDiv.classList.add('bg-red-100', 'text-red-800');
+                icon.setAttribute('data-lucide', 'x-circle');
+                desc.innerText = "極高機率為掠奪性期刊，強烈建議避免投稿！";
             }
-
-            // 更新圖示元素
-            icon.setAttribute('data-lucide', iconName);
+            
+            title.innerText = `目前檢測出 ${checkedCount} 項高風險特徵`;
             lucide.createIcons();
         }
 
-        function resetChecklist() {
-            checklistScore = 0;
-            document.querySelectorAll('.checklist-item').forEach(cb => cb.checked = false);
-            updateChecklistScore();
+        // --- 7. 外部連結 Helper ---
+        function openLinkMJL() {
+            if(!currentQuery) return;
+            window.open(`https://mjl.clarivate.com/search-results?issn=${encodeURIComponent(currentQuery)}&referrer=target%3Dsearch-results`, '_blank');
         }
 
-        // --- 8. 事件綁定 ---
-        searchBtn.addEventListener('click', handleSearch);
-        journalInput.addEventListener('keydown', (e) => {
+        function openLinkScopus() {
+            if(!currentQuery) return;
+            const isISSN = /^\d{4}-\d{3}[\dX]$/i.test(currentQuery);
+            const searchParam = isISSN ? `ISSN(${currentQuery})` : `TITLE("${currentQuery}")`;
+            window.open(`https://www.scopus.com/sources.uri?origin=sourcesearch&s=${encodeURIComponent(searchParam)}`, '_blank');
+        }
+
+        function openLinkBealls() {
+            if(!currentQuery) return;
+            window.open(`https://www.google.com/search?q=site:beallslist.net+"${encodeURIComponent(currentQuery)}"`, '_blank');
+        }
+
+        function openLinkScam() {
+            if(!currentQuery) return;
+            window.open(`https://www.google.com/search?q="${encodeURIComponent(currentQuery)}"+predatory+journal+scam+review`, '_blank');
+        }
+
+        // 綁定 Enter 鍵
+        document.getElementById('journalInput').addEventListener('keypress', function (e) {
             if (e.key === 'Enter') handleSearch();
         });
-
-        doiBtn.addEventListener('click', checkDOI);
-        doiInput.addEventListener('keydown', (e) => {
+        document.getElementById('doiInput').addEventListener('keypress', function (e) {
             if (e.key === 'Enter') checkDOI();
         });
 
+        // 初始化
+        renderChecklist();
+        lucide.createIcons();
     </script>
 </body>
 </html>
